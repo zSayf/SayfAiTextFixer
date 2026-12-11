@@ -502,7 +502,7 @@ class FocusUI {
             "rewrite", ["Rewrite", "إعادة كتابة"], "answer", ["Answer a question", "إجابة سؤال"],
             "summarize", ["Summarize", "تلخيص"], "translate", ["Translate", "ترجمة"],
             "simplify", ["Simplify", "تبسيط"], "longer", ["Make longer", "توسيع النص"],
-            "shorter", ["Make shorter", "اختصار"], "prompter", ["Create a prompt", "صياغة تعليمات AI"],
+            "shorter", ["Make shorter", "اختصار"], "prompter", ["Create a prompt", "صياغة برومبتات الـ AI"],
             "formalize", ["Formal tone", "نبرة رسمية"], "casual", ["Casual tone", "نبرة ودية"],
             "email", ["Write an email", "كتابة بريد"], "bullets", ["Bullet points", "تحويل إلى نقاط"],
             "focus", ["Focus the text", "تركيز الفكرة"], "technical", ["Technical writing", "صياغة تقنية"],
