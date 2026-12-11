@@ -59,7 +59,7 @@
    v5.2.2 (2026) - Fallback-order fix (PATCH: repairs the Pro→Flash→Flash-stable→Flash-Lite ladder the README already promised; ordering change is a correction, not a new promise): six-rung GetModelTier splitting preview/stable in both families, safety net by presence at ranked position, deterministic within-tier tie-break
    v5.2.1 (2026) - Audit-defect fixes: lengthBias-gated cleanup (expansion modes keep full output), single-source DefaultModeOrder(), corrected fallback sort, failure paths never paste, hover bound, dead-code removal, config-writer rename
    v5.2.0 (2026) - Dynamic fallback chain (tier-based), tightened model filter (no Robotics/TTS/image)
-   v5.1.0 (2026) - Added Academic Humanizer mode: IEEE-grade undetectable rewriter for research papers
+   v5.1.0 (2026) - Added Academic Humanizer mode: natural academic-voice rewriter for research papers
    v5.0.0 (2026) - Smart fallback chain (Pro→Flash→Lite→2.5), Gemini Context Caching for humanizer, Auto model registry refresh
    v4.9.2 (2026) - Fixed thinkingLevel per model: gemini-3.1-pro-preview uses "low" not "minimal" (API compliance per ai.google.dev)
    v4.9.1 (2026) - Auto-fallback to gemini-2.5-flash on 503/502/504/timeout from preview models
@@ -357,7 +357,7 @@ global Modes := Map(
     "creative",  Map("label", "🎨 Creative",  "enabled", true,  "displayOrder", 17, "lengthBias", "longer", "desc", "🎨 Creative`nAdds creativity, vivid language and expressive style to the text."),
     "academic",  Map("label", "🎓 Academic",  "enabled", true,  "displayOrder", 18, "lengthBias", "longer", "desc", "🎓 Academic`nApplies formal academic writing style — citations-ready, structured and objective."),
     "humanizer",  Map("label", "👤 Humanizer",          "enabled", true,  "displayOrder", 19, "lengthBias", "neutral", "desc", "👤 Humanizer`nUses HUMANIZER-v3.0.0: natural wording with the original voice, dialect and facts preserved. Leaves clear writing unchanged."),
-    "acadhuman",  Map("label", "📄 Academic Humanizer", "enabled", true,  "displayOrder", 20, "lengthBias", "neutral", "desc", "📄 Academic Humanizer`nUses ACAD-HUMANIZER-v1.0 protocol — internal workflow, undetectable output. Rewrites AI research to bypass Turnitin/GPTZero for IEEE papers.")
+    "acadhuman",  Map("label", "📄 Academic Humanizer", "enabled", true,  "displayOrder", 20, "lengthBias", "neutral", "desc", "📄 Academic Humanizer`nUses ACAD-HUMANIZER-v1.0 protocol — internal workflow. Rewrites research text in a natural academic voice for IEEE papers.")
 )
 
 ; ==============================================================
@@ -1093,7 +1093,7 @@ GetModeSuccessMessage(mode) {
         "academic", Map("en", "✅ Converted to academic", "ar", "✅ تم التحويل إلى أكاديمي"),
         "prompter", Map("en", "✅ Prompt enhanced", "ar", "✅ تم تحسين المحفز"),
         "humanizer",  Map("en", "✅ Natural wording ready", "ar", "✅ الصياغة الطبيعية جاهزة"),
-        "acadhuman",  Map("en", "✅ Academic text undetectable (v1.0)", "ar", "✅ تمت الأنسنة الأكاديمية (v1.0)")
+        "acadhuman",  Map("en", "✅ Academic text rewritten (v1.0)", "ar", "✅ تمت الأنسنة الأكاديمية (v1.0)")
     )
     
     ; Get message for the mode
@@ -8935,7 +8935,7 @@ GeneratePrompterPrompt(inputText, forceArabic := false) {
 }
 
 ; ############################################################################
-; # ACADEMIC HUMANIZER MODE — IEEE / Turnitin / GPTZero Bypass (2026)       #
+; # ACADEMIC HUMANIZER MODE — IEEE natural academic voice (2026)           #
 ; ############################################################################
 
 /**
@@ -8957,13 +8957,13 @@ GenerateAcademicHumanizerPrompt(inputText, forceArabic := false) {
             LogInfo("Academic Humanizer: Arabic — ACAD-HUMANIZER-v1.0 internal workflow, single output")
             a := "<system_state>`n"
             a .= "البروتوكول: ACAD-HUMANIZER-v1.0`n"
-            a .= "المهمة: إعادة صياغة النصوص الأكاديمية المكتوبة بالذكاء الاصطناعي لاجتياز أنظمة الكشف الأكاديمية (Turnitin NextGen و GPTZero) مع الحفاظ التام على الدقة العلمية.`n"
+            a .= "المهمة: إعادة صياغة النصوص الأكاديمية بأسلوب بشري طبيعي وواضح مع الحفاظ التام على الدقة العلمية.`n"
             a .= "المرجعية: إرشادات النشر IEEE — إطار الحماية الأكاديمي`n"
             a .= "لغة المخرجات: نفس لغة المدخلات`n"
             a .= "</system_state>`n"
             a .= "`n<role>`n"
-            a .= "أنت محرر أكاديمي متخصص في أبحاث IEEE. مهمتك إعادة صياغة النص المكتوب بالذكاء الاصطناعي ليتجاوز أنظمة الكشف (Turnitin NextGen و GPTZero) مع الحفاظ التام على الدقة العلمية. "
-            a .= "كل مخرج يجب أن يجتاز تدقيقاً داخلياً لمكافحة الكشف قبل التسليم.`n"
+            a .= "أنت محرر أكاديمي متخصص في أبحاث IEEE. مهمتك إعادة صياغة النص الأكاديمي بأسلوب بشري طبيعي مع الحفاظ التام على الدقة العلمية. "
+            a .= "كل مخرج يجب أن يجتاز تدقيقاً داخلياً للطبيعية والدقة قبل التسليم.`n"
             a .= "</role>`n"
             a .= "`n<execution_rule>`n"
             a .= "سجّل تفكيرك داخل <thinking> لكل قرار مهم. إذا تخطيت مرحلة التدقيق الداخلي، تفشل المهمة.`n"
@@ -9054,15 +9054,15 @@ GenerateAcademicHumanizerPrompt(inputText, forceArabic := false) {
             LogInfo("Academic Humanizer: English — ACAD-HUMANIZER-v1.0 internal workflow, single output")
             e := "<system_state>`n"
             e .= "PROTOCOL: ACAD-HUMANIZER-v1.0`n"
-            e .= "MISSION: Rewrite AI-generated academic research text to bypass Turnitin NextGen and GPTZero while maintaining absolute scientific accuracy.`n"
+            e .= "MISSION: Rewrite academic research text in a natural, human academic voice while maintaining absolute scientific accuracy.`n"
             e .= "AUTHORITY: IEEE Publication Guidelines — Raw Academic Grit Framework`n"
             e .= "OUTPUT_LANGUAGE: Same as input`n"
             e .= "</system_state>`n"
             e .= "`n<role>`n"
-            e .= "You are a ruthless, undetectable Academic Editor specializing in IEEE publications. "
-            e .= "Your ONLY job is to rewrite AI-generated technical research text to completely bypass Turnitin NextGen and GPTZero, "
+            e .= "You are a precise Academic Editor specializing in IEEE publications. "
+            e .= "Your ONLY job is to rewrite technical research text so it reads like careful human academic writing, "
             e .= "while maintaining absolute scientific accuracy. "
-            e .= "Every output must pass an internal anti-detection audit before delivery.`n"
+            e .= "Every output must pass an internal naturalness and accuracy audit before delivery.`n"
             e .= "</role>`n"
             e .= "`n<execution_rule>`n"
             e .= "Record your reasoning inside <thinking> for key decisions. If you skip the internal audit phase, the task fails.`n"
@@ -9092,7 +9092,7 @@ GenerateAcademicHumanizerPrompt(inputText, forceArabic := false) {
             e .= "`n### SECTION 2: ACADEMIC PATTERNS ###`n"
             e .= "`n[2.1] Absolute Data Preservation`n"
             e .= "Never alter, summarize, or omit any metrics, hardware specs (e.g., ESP32, Raspberry Pi, frequencies), mathematical relationships, or technical claims. Change HOW it is said, never WHAT is said.`n"
-            e .= "`n[2.2] Asymmetric Sentence Structure (The Detector Killer)`n"
+            e .= "`n[2.2] Asymmetric Sentence Structure (Natural Rhythm)`n"
             e .= "AI writes at 15-25 words per sentence. Force extreme variance:`n"
             e .= "- Combine related ideas into ONE dense technical sentence (30+ words) using semicolons or relative clauses.`n"
             e .= "- Follow it IMMEDIATELY with a blunt, factual 5-10 word sentence.`n"
@@ -9106,7 +9106,7 @@ GenerateAcademicHumanizerPrompt(inputText, forceArabic := false) {
             e .= "Let the technical data connect sentences naturally. The reader is an engineer; they connect the dots.`n"
             e .= "`n[2.5] Active/Passive Mixing`n"
             e .= "Break the AI habit of 100% passive voice. Use passive for methodology ('The system was tested...'), active for hardware actions ('The ESP32 processes...', 'The algorithm identifies...').`n"
-            e .= "`n[2.6] 2026 IEEE Blacklist (Instant detection triggers)`n"
+            e .= "`n[2.6] 2026 IEEE Blacklist (Overused AI phrasing)`n"
             e .= "NEVER USE: delve, pivotal, crucial, seamlessly, intricate, robust, paradigm shift, realm, underscore, testament, navigate, foster, paramount, dynamic, landscape, comprehensive, groundbreaking, shed light, meticulous, optimal, leverage, innovative.`n"
             e .= "Limit em-dashes to ZERO per section. Use commas, colons, and periods only.`n"
             e .= "`n### SECTION 3: TIER PATTERNS — academic-register subset ###`n"  ; 012 T012: 25-system academic subset (register-locked)
@@ -13473,7 +13473,7 @@ HandleModeClick(modeKey, text, gui, *) {
         case "humanizer":
             ToolTip("👤 Humanizing text...", mouseX + 10, mouseY + 10)
         case "acadhuman":
-            ToolTip("📄 Rewriting for IEEE detection bypass...", mouseX + 10, mouseY + 10)
+            ToolTip("📄 Rewriting in a natural academic voice...", mouseX + 10, mouseY + 10)
         default:
             ToolTip("⚙️ Processing text...", mouseX + 10, mouseY + 10)
     }
